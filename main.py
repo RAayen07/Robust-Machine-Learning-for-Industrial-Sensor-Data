@@ -32,8 +32,12 @@ def main():
             (rf, ["spindle_speed", "wear"], "Random forest (speed + wear)"),]
         
         plot_result_figures(models, df, machine, FIGURES_DIR / f"predictions_{machine}.png")
+        print(f"Evaluation {machine} (test set)")
+        results = evaluate_lr_rf(models)
+        results.to_csv(TABLES_DIR / f"metrics_{machine}.csv", index=False, float_format="%.4f")
+
     plt.show()
 
 
-if _name_ == "_main_":
+if __name__ == "__main__":
     main()
