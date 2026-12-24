@@ -1,5 +1,6 @@
 import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
+import numpy as np
 
 FEATURES = ["spindle_speed", "wear"]
 TARGET = "stability_limit"
@@ -28,7 +29,16 @@ def predict_correction(source_model, X_target, y_target, X_test):
     correction_model.fit(X_target, residuals)
     return source_model.predict(X_test) + correction_model.predict(X_test)
 
+
 def predict_target_only(X_target, y_target, X_test):
     model = RandomForestRegressor(**RF_PARAMS)
     model.fit(X_target, y_target)
+    return model.predict(X_test)
+
+
+def predict_joint(X_source, y_source, X_target, y_target, X_test):
+    X_all = np.concatenate([X_source, X_target])
+    y_all = np.concatenate([y_source, y_target])
+    model = RandomForestRegressor(**RF_PARAMS)
+    model.fit(X_all, y_all)
     return model.predict(X_test)
