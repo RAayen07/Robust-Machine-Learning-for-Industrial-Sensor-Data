@@ -16,8 +16,19 @@ def predict_source_only(source_model, X_test):
     return source_model.predict(X_test)
 
 
-
 def predict_offset(source_model, X_target, y_target, X_test):
     residuals = y_target - source_model.predict(X_target)
     offset = residuals.mean()
     return source_model.predict(X_test) + offset
+
+
+def predict_correction(source_model, X_target, y_target, X_test):
+    residuals = y_target - source_model.predict(X_target)
+    correction_model = RandomForestRegressor(**RF_PARAMS)
+    correction_model.fit(X_target, residuals)
+    return source_model.predict(X_test) + correction_model.predict(X_test)
+
+def predict_target_only(X_target, y_target, X_test):
+    model = RandomForestRegressor(**RF_PARAMS)
+    model.fit(X_target, y_target)
+    return model.predict(X_test)
